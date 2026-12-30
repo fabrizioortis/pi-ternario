@@ -22,6 +22,7 @@ python3 pi_ternario.py
 Apri [`pi_greco_ternario.html`](./pi_greco_ternario.html) in un browser. La pagina usa Tailwind CSS da CDN, quindi per il rendering completo è necessaria una connessione Internet.
 
 - Avvia, metti in pausa o azzera la generazione.
+- Controlla il numero di cifre ternarie calcolate nel pannello Visualizzazione.
 - Scegli la vista a cifre o a pixel 1:1 (un trit per pixel del display).
 - RGB originale è la palette predefinita; puoi anche modificare i colori delle cifre.
 - Palette disponibili: Midnight Minimal, Cyberpunk Soft, Nordic Dark, Foresta Profonda, Carta e Inchiostro, Brezza Marina, Sabbia Calda, Studio Moderno, Tramonto Retrò, Botanica Moderna, Pop Tecnologico e Monocromo Caldo.

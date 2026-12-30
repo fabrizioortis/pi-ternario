@@ -79,6 +79,12 @@
             gap: 0.5rem;
         }
 
+        .control-action {
+            box-sizing: border-box;
+            height: 38px;
+            padding-block: 6px;
+        }
+
         .palette-trigger {
             display: flex;
             align-items: center;
@@ -129,9 +135,68 @@
             box-shadow: 0 0 0 1px rgb(255 255 255 / 18%);
         }
 
+        .color-picker-row {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            transform: translateY(0);
+        }
+
+        .digit-color-picker {
+            box-sizing: border-box;
+            position: relative;
+            display: block;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+        }
+
+        .digit-color-picker::before {
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: var(--digit-color);
+            box-shadow: 0 0 0 3px rgb(255 255 255 / 18%);
+            content: "";
+        }
+
+        .digit-color-picker input {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            display: block;
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            border: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .digit-color-picker span {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font-size: 1.25rem;
+            font-weight: 800;
+            line-height: 1;
+            text-align: center;
+            -webkit-text-stroke: 1.5px #111827;
+            paint-order: stroke fill;
+            pointer-events: none;
+        }
+
         .mode-switch {
-            background-color: var(--panel-bg);
-            border-color: var(--panel-border);
+            background: transparent;
+        }
+
+        .mode-button {
+            box-sizing: border-box;
+            height: 38px;
+            padding-block: 6px;
         }
 
         .output-wrap {
@@ -210,6 +275,12 @@
             }
         }
 
+        @media (min-width: 768px) {
+            .color-picker-row {
+                transform: translateY(4px);
+            }
+        }
+
         @media (max-height: 600px) and (min-width: 640px) {
             .app-shell {
                 gap: 0.5rem;
@@ -270,13 +341,13 @@
         <div class="flex flex-col gap-2">
                 <h2 class="text-lg font-semibold text-gray-300 border-b border-gray-700 pb-2">Controlli</h2>
                 <div class="flex flex-wrap gap-2">
-                    <button id="btn-start" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-medium py-2 px-4 rounded-lg transition shadow-md">
+                    <button id="btn-start" class="control-action flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-medium px-4 rounded-lg transition shadow-md">
                         Avvia
                     </button>
-                    <button id="btn-pause" class="flex-1 bg-amber-600 hover:bg-amber-500 text-white font-medium py-2 px-4 rounded-lg transition shadow-md opacity-50 cursor-not-allowed" disabled>
+                    <button id="btn-pause" class="control-action flex-1 bg-amber-600 hover:bg-amber-500 text-white font-medium px-4 rounded-lg transition shadow-md opacity-50 cursor-not-allowed" disabled>
                         Pausa
                     </button>
-                    <button id="btn-reset" class="w-full bg-rose-600 hover:bg-rose-500 text-white font-medium py-2 px-4 rounded-lg transition shadow-md mt-2">
+                    <button id="btn-reset" class="control-action w-full bg-rose-600 hover:bg-rose-500 text-white font-medium px-4 rounded-lg transition shadow-md mt-2">
                         Azzera Output
                     </button>
                 </div>
@@ -337,15 +408,18 @@
                             </button>
                         </div>
                     </div>
-                    <div class="grid grid-cols-3 gap-2">
-                        <label for="color-0" class="flex flex-col items-center gap-1 text-xs text-gray-300">0
-                            <input type="color" id="color-0" value="#ff0000" class="w-10 h-8 rounded cursor-pointer bg-transparent border-0 p-0">
+                    <div class="color-picker-row">
+                        <label for="color-0" class="digit-color-picker" style="--digit-color: var(--color-0)">
+                            <input type="color" id="color-0" aria-label="Colore cifra 0" value="#ff0000">
+                            <span aria-hidden="true">0</span>
                         </label>
-                        <label for="color-1" class="flex flex-col items-center gap-1 text-xs text-gray-300">1
-                            <input type="color" id="color-1" value="#00ff00" class="w-10 h-8 rounded cursor-pointer bg-transparent border-0 p-0">
+                        <label for="color-1" class="digit-color-picker" style="--digit-color: var(--color-1)">
+                            <input type="color" id="color-1" aria-label="Colore cifra 1" value="#00ff00">
+                            <span aria-hidden="true">1</span>
                         </label>
-                        <label for="color-2" class="flex flex-col items-center gap-1 text-xs text-gray-300">2
-                            <input type="color" id="color-2" value="#0000ff" class="w-10 h-8 rounded cursor-pointer bg-transparent border-0 p-0">
+                        <label for="color-2" class="digit-color-picker" style="--digit-color: var(--color-2)">
+                            <input type="color" id="color-2" aria-label="Colore cifra 2" value="#0000ff">
+                            <span aria-hidden="true">2</span>
                         </label>
                     </div>
                 </div>
@@ -354,14 +428,17 @@
             <!-- Visualizzazione -->
             <div class="flex flex-col gap-2">
                 <h2 class="text-lg font-semibold text-gray-300 border-b border-gray-700 pb-2">Visualizzazione</h2>
-                <div class="mode-switch inline-flex self-start rounded-lg border p-1" role="group" aria-label="Modalità di visualizzazione">
-                    <button type="button" id="mode-digits" class="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition" aria-pressed="true">123 Cifre</button>
-                    <button type="button" id="mode-pixels" class="rounded-md px-4 py-2 text-sm font-medium text-gray-300 transition hover:text-white" aria-pressed="false">■ Pixel 1:1</button>
+                <div class="mode-switch inline-flex self-start" role="group" aria-label="Modalità di visualizzazione">
+                    <button type="button" id="mode-digits" class="mode-button rounded-md bg-emerald-600 px-4 text-sm font-medium text-white transition" aria-pressed="true">123 Cifre</button>
+                    <button type="button" id="mode-pixels" class="mode-button rounded-md px-4 text-sm font-medium text-gray-300 transition hover:text-white" aria-pressed="false">■ Pixel 1:1</button>
                 </div>
-                <p class="text-xs text-gray-400">1 cifra = 1 pixel del monitor.</p>
                 <div class="flex items-center gap-2">
                     <input type="checkbox" id="auto-scroll" checked class="w-4 h-4 accent-emerald-500 cursor-pointer">
                     <label for="auto-scroll" class="text-sm text-gray-400 cursor-pointer">Auto-scroll in basso</label>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                    <span id="digit-count-label" class="text-sm text-gray-400">Cifre calcolate</span>
+                    <output id="digit-count" aria-labelledby="digit-count-label" class="font-mono text-lg font-semibold text-emerald-300 tabular-nums">0</output>
                 </div>
             </div>
 
@@ -388,6 +465,7 @@
         const outputBox = document.getElementById('output-box');
         const digitOutput = document.getElementById('digit-output');
         const pixelOutput = document.getElementById('pixel-output');
+        const digitCountOutput = document.getElementById('digit-count');
         const autoScrollCheck = document.getElementById('auto-scroll');
 
         const color0Input = document.getElementById('color-0');
@@ -405,6 +483,7 @@
         let generator = null;
         let isRunning = false;
         let isFirstDigit = true;
+        let digitsGenerated = 0n;
         let animationFrameId = null;
         let pixelColumns = 0;
         let pixelRatio = 0;
@@ -636,6 +715,8 @@
         function initGenerator() {
             generator = pi_ternario_infinito();
             isFirstDigit = true;
+            digitsGenerated = 0n;
+            digitCountOutput.textContent = '0';
             digitOutput.replaceChildren();
             pixelValues = [];
             renderPixelOutput();
@@ -661,15 +742,18 @@
                         appendPixel(1);
                         appendPixel(0);
                         appendPixel(null);
+                        digitsGenerated += 2n;
                     } else {
                         htmlChunk += `<span class="digit-${digit}">${digit}</span><span class="digit-dot">.</span>`;
                         appendPixel(digit);
                         appendPixel(null);
+                        digitsGenerated++;
                     }
                     isFirstDigit = false;
                 } else {
                     htmlChunk += `<span class="digit-${digit}">${digit}</span>`;
                     appendPixel(digit);
+                    digitsGenerated++;
                 }
 
                 if (i % 16 === 15 && performance.now() - chunkStartedAt >= frameBudgetMs) break;
@@ -677,6 +761,7 @@
 
             // Inseriamo il blocco generato nel DOM in una singola operazione
             digitOutput.insertAdjacentHTML('beforeend', htmlChunk);
+            digitCountOutput.textContent = digitsGenerated.toLocaleString('it-IT');
 
             // Scroll automatico
             if (autoScrollCheck.checked) {
