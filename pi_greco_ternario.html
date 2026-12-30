@@ -646,12 +646,11 @@
             if (!isRunning) return;
 
             let htmlChunk = "";
-            // Generiamo un piccolo gruppo di cifre per ogni frame (es. 15 alla volta)
-            // L'operazione BigInt diventa più onerosa man mano che le variabili crescono, 
-            // quindi un blocco piccolo mantiene la UI reattiva.
-            const chunkSize = 15; 
+            const maxChunkSize = 512;
+            const frameBudgetMs = 8;
+            const chunkStartedAt = performance.now();
 
-            for (let i = 0; i < chunkSize; i++) {
+            for (let i = 0; i < maxChunkSize; i++) {
                 const { value: digit, done } = generator.next();
                 if (done) break;
 
@@ -672,6 +671,8 @@
                     htmlChunk += `<span class="digit-${digit}">${digit}</span>`;
                     appendPixel(digit);
                 }
+
+                if (i % 16 === 15 && performance.now() - chunkStartedAt >= frameBudgetMs) break;
             }
 
             // Inseriamo il blocco generato nel DOM in una singola operazione
