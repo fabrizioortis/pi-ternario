@@ -1,20 +1,29 @@
-# Pi Greco in Base 3 (Ternario) 🔴🟢🔵
+# Pi Greco in Base 3 (Ternario)
 
-Un calcolatore infinito a flusso continuo delle cifre di Pi Greco nel sistema di numerazione ternario (Base 3), scritto in Python puro senza dipendenze esterne.
+Generatore a flusso continuo delle cifre di Pi Greco nel sistema di numerazione ternario (base 3), disponibile come script Python e come interfaccia web.
 
-## Il Problema Matematico
-Gli algoritmi *spigot* tradizionali (come quello di Rabinowitz-Wagon o la variante di Gibbons) sono hardcoded per convergere in base 10, basandosi su limiti di guardia fissi per l'estrazione delle cifre. Forzare questi algoritmi in basi diverse porta a instabilità, overflow e generazione di cifre negative.
+## Algoritmo
 
-## La Soluzione
-Questo script utilizza l'algoritmo di Spigot generalizzato con **controllo dinamico dei limiti**. Calcolando il limite inferiore e superiore della frazione continua iterazione per iterazione, il programma estrae il *trit* (cifra ternaria) solo quando i due limiti collassano sullo stesso intero, garantendo una stabilità matematica assoluta per qualsiasi base.
+Gli algoritmi *spigot* tradizionali sono spesso specializzati per la base 10. Questo progetto usa uno Spigot generalizzato con **controllo dinamico dei limiti** ed estrae un *trit* solo quando i limiti inferiore e superiore coincidono.
 
-## Caratteristiche
-- **Flusso infinito:** Nessun accumulo in memoria (RAM footprint costante). Usa un generatore `yield`.
-- **Rendering ANSI:** Colora l'output direttamente nel terminale bypassando le librerie di sistema.
-  - `0` = Rosso
-  - `1` = Verde
-  - `2` = Blu
+## Script Python
 
-## Esecuzione
+- Flusso continuo tramite generatore `yield`.
+- Output ANSI colorato nel terminale: `0` rosso, `1` verde, `2` blu.
+
+Avvio:
+
 ```bash
 python3 pi_ternario.py
+```
+
+## Interfaccia web
+
+Apri [`pi_greco_ternario.html`](./pi_greco_ternario.html) in un browser. La pagina usa Tailwind CSS da CDN, quindi per il rendering completo è necessaria una connessione Internet.
+
+- Avvia, metti in pausa o azzera la generazione.
+- Scegli la vista a cifre o a pixel 1:1 (un trit per pixel del display).
+- RGB originale è la palette predefinita; puoi anche modificare i colori delle cifre.
+- Palette disponibili: Midnight Minimal, Cyberpunk Soft, Nordic Dark, Foresta Profonda, Carta e Inchiostro, Brezza Marina, Sabbia Calda, Studio Moderno, Tramonto Retrò, Botanica Moderna, Pop Tecnologico e Monocromo Caldo.
+- L'area di output occupa lo spazio disponibile e supporta lo scorrimento automatico.
+- [`pi-greco.svg`](./pi-greco.svg) è usato come logo e favicon.

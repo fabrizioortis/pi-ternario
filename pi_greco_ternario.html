@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta description="Generatore di Pi Greco in base 3 con algoritmo spigot a flusso continuo. Personalizza colori e dimensioni del riquadro di output.">
+    <meta description="Generatore di Pi Greco in base 3 con algoritmo spigot a flusso continuo, palette colorate e visualizzazione a pixel o cifre.">
     <title>Generatore Pi Greco (Base 3)</title>
+    <link rel="icon" type="image/svg+xml" href="./pi-greco.svg">
     <!-- Utilizziamo Tailwind CSS per un design moderno e reattivo -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -13,8 +14,153 @@
             --color-0: #ff0000;
             --color-1: #00ff00;
             --color-2: #0000ff;
-            --out-width: 100%;
-            --out-height: 400px;
+            --page-bg: #171827;
+            --panel-bg: #222438;
+            --panel-border: #393b54;
+            --output-bg: #11121f;
+            --text-main: #f3f4f6;
+            --text-muted: #c8c9d6;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+        }
+
+        body {
+            height: 100dvh;
+            overflow: hidden;
+            background: var(--page-bg);
+            color: var(--text-main);
+        }
+
+        .app-shell {
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            width: 100%;
+            height: 100%;
+            padding: 0.75rem;
+        }
+
+        .page-header,
+        .control-panel {
+            flex: 0 0 auto;
+        }
+
+        .page-title {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+        }
+
+        .page-logo {
+            width: 3rem;
+            height: 3rem;
+            filter: drop-shadow(0 0 0.75rem rgb(59 130 246 / 25%));
+        }
+
+        body .text-gray-300,
+        body .text-gray-400 {
+            color: var(--text-muted);
+        }
+
+        .control-panel {
+            background-color: var(--panel-bg);
+            border-color: var(--panel-border);
+            padding: 0.75rem;
+        }
+
+        .control-panel > div {
+            gap: 0.5rem;
+        }
+
+        .palette-trigger {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            background: var(--output-bg);
+            border-color: var(--panel-border);
+            color: var(--text-main);
+        }
+
+        .palette-list {
+            z-index: 20;
+            max-height: 16rem;
+            overflow-y: auto;
+            background: var(--panel-bg);
+            border-color: var(--panel-border);
+            box-shadow: 0 12px 24px rgb(0 0 0 / 35%);
+        }
+
+        .palette-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 0.55rem 0.75rem;
+            color: var(--text-main);
+            text-align: left;
+        }
+
+        .palette-option:hover,
+        .palette-option:focus-visible,
+        .palette-option[aria-selected="true"] {
+            background: rgb(255 255 255 / 9%);
+            outline: none;
+        }
+
+        .palette-swatches {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .palette-chip {
+            width: 0.75rem;
+            height: 0.75rem;
+            border-radius: 9999px;
+            background: var(--chip-color);
+            box-shadow: 0 0 0 1px rgb(255 255 255 / 18%);
+        }
+
+        .mode-switch {
+            background-color: var(--panel-bg);
+            border-color: var(--panel-border);
+        }
+
+        .output-wrap {
+            display: flex;
+            flex: 1 1 auto;
+            width: 100%;
+            min-height: 0;
+        }
+
+        #pixel-output {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        #pixel-output[hidden],
+        #digit-output[hidden] {
+            display: none;
+        }
+
+        .pixel-row {
+            display: block;
+            flex: 0 0 auto;
+            image-rendering: pixelated;
+        }
+
+        #digit-output {
+            overflow-wrap: anywhere;
+            word-break: break-all;
         }
 
         /* Classi dinamiche agganciate alle variabili CSS per colorare le cifre */
@@ -25,12 +171,15 @@
 
         /* Stile del contenitore di output */
         #output-box {
-            width: var(--out-width);
-            height: var(--out-height);
-            overflow-wrap: break-word;
-            word-break: break-all;
+            box-sizing: border-box;
+            flex: 1 1 auto;
+            width: 100%;
+            min-width: 0;
+            min-height: 0;
+            background-color: var(--output-bg);
+            border-color: var(--panel-border);
             overflow-y: auto;
-            transition: width 0.3s ease, height 0.3s ease;
+            overflow-x: hidden;
         }
 
         /* Personalizzazione della scrollbar per un look premium */
@@ -53,25 +202,72 @@
         .no-select {
             user-select: none;
         }
+
+        @media (min-width: 640px) {
+            .app-shell,
+            .control-panel {
+                padding: 1rem;
+            }
+        }
+
+        @media (max-height: 600px) and (min-width: 640px) {
+            .app-shell {
+                gap: 0.5rem;
+                padding: 0.5rem;
+            }
+
+            .control-panel {
+                padding: 0.5rem;
+            }
+
+            .page-header h1 {
+                font-size: 1.75rem;
+                line-height: 2rem;
+            }
+
+            .page-header p {
+                margin-top: 0.25rem;
+            }
+        }
+
+        @media (max-width: 639px) {
+            body {
+                height: auto;
+                min-height: 100dvh;
+                overflow: auto;
+            }
+
+            .app-shell {
+                height: auto;
+                min-height: 100dvh;
+            }
+
+            .output-wrap {
+                flex: 1 0 45dvh;
+            }
+        }
     </style>
 </head>
-<body class="bg-gray-900 text-gray-100 font-sans min-h-screen flex flex-col items-center p-4 sm:p-8">
+<body class="font-sans">
 
-    <div class="max-w-6xl w-full flex flex-col gap-6">
+    <div class="app-shell">
         
         <!-- Header -->
-        <div class="text-center">
-            <h1 class="text-3xl sm:text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400">
-                Pi Greco In Base 3
-            </h1>
+        <div class="page-header text-center">
+            <div class="page-title">
+                <img src="./pi-greco.svg" alt="" class="page-logo">
+                <h1 class="text-3xl sm:text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400">
+                    Pi Greco In Base 3
+                </h1>
+            </div>
             <p class="text-gray-400 mt-2">Generatore spigot a flusso continuo infinito</p>
         </div>
 
         <!-- Pannello di Controllo -->
-        <div class="bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-700 grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="control-panel items-start rounded-xl shadow-lg border grid grid-cols-1 md:grid-cols-3 gap-5">
             
             <!-- Azioni -->
-            <div class="flex flex-col justify-center gap-4">
+        <div class="flex flex-col gap-2">
                 <h2 class="text-lg font-semibold text-gray-300 border-b border-gray-700 pb-2">Controlli</h2>
                 <div class="flex flex-wrap gap-2">
                     <button id="btn-start" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-medium py-2 px-4 rounded-lg transition shadow-md">
@@ -87,43 +283,83 @@
             </div>
 
             <!-- Colori -->
-            <div class="flex flex-col justify-center gap-4">
-                <h2 class="text-lg font-semibold text-gray-300 border-b border-gray-700 pb-2">Colori Cifre</h2>
+            <div class="flex flex-col gap-2">
+                <h2 class="text-lg font-semibold text-gray-300 border-b border-gray-700 pb-2">Palette</h2>
                 <div class="flex flex-col gap-3">
-                    <div class="flex items-center justify-between">
-                        <label class="text-gray-300 font-medium">Cifra 0</label>
-                        <input type="color" id="color-0" value="#ff0000" class="w-10 h-10 rounded cursor-pointer bg-transparent border-0 p-0">
+                    <div id="palette-menu" class="relative">
+                        <button id="palette-trigger" type="button" class="palette-trigger rounded-lg border px-3 py-2 text-sm" role="combobox" aria-label="Palette colori" aria-haspopup="listbox" aria-controls="palette-list" aria-expanded="false">
+                            <span id="palette-current">RGB originale</span>
+                            <span class="palette-swatches" aria-hidden="true">
+                                <span class="palette-chip" style="--chip-color: var(--color-0)"></span>
+                                <span class="palette-chip" style="--chip-color: var(--color-1)"></span>
+                                <span class="palette-chip" style="--chip-color: var(--color-2)"></span>
+                            </span>
+                        </button>
+                        <div id="palette-list" class="palette-list absolute left-0 top-full mt-1 w-full rounded-lg border py-1" role="listbox" aria-label="Palette colori" hidden>
+                            <button type="button" class="palette-option" role="option" data-palette="rgb" aria-selected="true">
+                                <span class="palette-option-name">RGB originale</span><span class="palette-swatches" aria-hidden="true"><span class="palette-chip" style="--chip-color:#ff0000"></span><span class="palette-chip" style="--chip-color:#00ff00"></span><span class="palette-chip" style="--chip-color:#0000ff"></span></span>
+                            </button>
+                            <button type="button" class="palette-option" role="option" data-palette="midnight-minimal" aria-selected="false">
+                                <span class="palette-option-name">Midnight Minimal</span><span class="palette-swatches" aria-hidden="true"><span class="palette-chip" style="--chip-color:#121212"></span><span class="palette-chip" style="--chip-color:#2A2A2A"></span><span class="palette-chip" style="--chip-color:#3B82F6"></span></span>
+                            </button>
+                            <button type="button" class="palette-option" role="option" data-palette="cyberpunk-soft" aria-selected="false">
+                                <span class="palette-option-name">Cyberpunk Soft</span><span class="palette-swatches" aria-hidden="true"><span class="palette-chip" style="--chip-color:#0F172A"></span><span class="palette-chip" style="--chip-color:#1E1B4B"></span><span class="palette-chip" style="--chip-color:#06B6D4"></span></span>
+                            </button>
+                            <button type="button" class="palette-option" role="option" data-palette="nordic-dark" aria-selected="false">
+                                <span class="palette-option-name">Nordic Dark</span><span class="palette-swatches" aria-hidden="true"><span class="palette-chip" style="--chip-color:#2E3440"></span><span class="palette-chip" style="--chip-color:#4C566A"></span><span class="palette-chip" style="--chip-color:#88C0D0"></span></span>
+                            </button>
+                            <button type="button" class="palette-option" role="option" data-palette="foresta-profonda" aria-selected="false">
+                                <span class="palette-option-name">Foresta Profonda</span><span class="palette-swatches" aria-hidden="true"><span class="palette-chip" style="--chip-color:#0B1914"></span><span class="palette-chip" style="--chip-color:#1B362D"></span><span class="palette-chip" style="--chip-color:#34D399"></span></span>
+                            </button>
+                            <button type="button" class="palette-option" role="option" data-palette="carta-inchiostro" aria-selected="false">
+                                <span class="palette-option-name">Carta e Inchiostro</span><span class="palette-swatches" aria-hidden="true"><span class="palette-chip" style="--chip-color:#FAF9F6"></span><span class="palette-chip" style="--chip-color:#E5E5E5"></span><span class="palette-chip" style="--chip-color:#1C1917"></span></span>
+                            </button>
+                            <button type="button" class="palette-option" role="option" data-palette="brezza-marina" aria-selected="false">
+                                <span class="palette-option-name">Brezza Marina</span><span class="palette-swatches" aria-hidden="true"><span class="palette-chip" style="--chip-color:#F8FAFC"></span><span class="palette-chip" style="--chip-color:#CBD5E1"></span><span class="palette-chip" style="--chip-color:#0284C7"></span></span>
+                            </button>
+                            <button type="button" class="palette-option" role="option" data-palette="sabbia-calda" aria-selected="false">
+                                <span class="palette-option-name">Sabbia Calda</span><span class="palette-swatches" aria-hidden="true"><span class="palette-chip" style="--chip-color:#F5F2EB"></span><span class="palette-chip" style="--chip-color:#D6CFC2"></span><span class="palette-chip" style="--chip-color:#C2593F"></span></span>
+                            </button>
+                            <button type="button" class="palette-option" role="option" data-palette="studio-moderno" aria-selected="false">
+                                <span class="palette-option-name">Studio Moderno</span><span class="palette-swatches" aria-hidden="true"><span class="palette-chip" style="--chip-color:#F3F4F6"></span><span class="palette-chip" style="--chip-color:#9CA3AF"></span><span class="palette-chip" style="--chip-color:#4F46E5"></span></span>
+                            </button>
+                            <button type="button" class="palette-option" role="option" data-palette="tramonto-retro" aria-selected="false">
+                                <span class="palette-option-name">Tramonto Retrò</span><span class="palette-swatches" aria-hidden="true"><span class="palette-chip" style="--chip-color:#1E1B4B"></span><span class="palette-chip" style="--chip-color:#F43F5E"></span><span class="palette-chip" style="--chip-color:#F59E0B"></span></span>
+                            </button>
+                            <button type="button" class="palette-option" role="option" data-palette="botanica-moderna" aria-selected="false">
+                                <span class="palette-option-name">Botanica Moderna</span><span class="palette-swatches" aria-hidden="true"><span class="palette-chip" style="--chip-color:#ECFDF5"></span><span class="palette-chip" style="--chip-color:#3F6212"></span><span class="palette-chip" style="--chip-color:#D97706"></span></span>
+                            </button>
+                            <button type="button" class="palette-option" role="option" data-palette="pop-tecnologico" aria-selected="false">
+                                <span class="palette-option-name">Pop Tecnologico</span><span class="palette-swatches" aria-hidden="true"><span class="palette-chip" style="--chip-color:#FFFFFF"></span><span class="palette-chip" style="--chip-color:#EDE9FE"></span><span class="palette-chip" style="--chip-color:#7C3AED"></span></span>
+                            </button>
+                            <button type="button" class="palette-option" role="option" data-palette="monocromo-caldo" aria-selected="false">
+                                <span class="palette-option-name">Monocromo Caldo</span><span class="palette-swatches" aria-hidden="true"><span class="palette-chip" style="--chip-color:#271C19"></span><span class="palette-chip" style="--chip-color:#A89F91"></span><span class="palette-chip" style="--chip-color:#D4AF37"></span></span>
+                            </button>
+                        </div>
                     </div>
-                    <div class="flex items-center justify-between">
-                        <label class="text-gray-300 font-medium">Cifra 1</label>
-                        <input type="color" id="color-1" value="#00ff00" class="w-10 h-10 rounded cursor-pointer bg-transparent border-0 p-0">
-                    </div>
-                    <div class="flex items-center justify-between">
-                        <label class="text-gray-300 font-medium">Cifra 2</label>
-                        <input type="color" id="color-2" value="#0000ff" class="w-10 h-10 rounded cursor-pointer bg-transparent border-0 p-0">
+                    <div class="grid grid-cols-3 gap-2">
+                        <label for="color-0" class="flex flex-col items-center gap-1 text-xs text-gray-300">0
+                            <input type="color" id="color-0" value="#ff0000" class="w-10 h-8 rounded cursor-pointer bg-transparent border-0 p-0">
+                        </label>
+                        <label for="color-1" class="flex flex-col items-center gap-1 text-xs text-gray-300">1
+                            <input type="color" id="color-1" value="#00ff00" class="w-10 h-8 rounded cursor-pointer bg-transparent border-0 p-0">
+                        </label>
+                        <label for="color-2" class="flex flex-col items-center gap-1 text-xs text-gray-300">2
+                            <input type="color" id="color-2" value="#0000ff" class="w-10 h-8 rounded cursor-pointer bg-transparent border-0 p-0">
+                        </label>
                     </div>
                 </div>
             </div>
 
-            <!-- Dimensioni Riquadro -->
-            <div class="flex flex-col justify-center gap-4">
-                <h2 class="text-lg font-semibold text-gray-300 border-b border-gray-700 pb-2">Dimensioni Output</h2>
-                
-                <div class="flex flex-col gap-1">
-                    <div class="flex justify-between">
-                        <label class="text-sm text-gray-400">Larghezza: <span id="width-label" class="font-bold text-white">100%</span></label>
-                    </div>
-                    <input type="range" id="width-range" min="30" max="100" value="100" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer">
+            <!-- Visualizzazione -->
+            <div class="flex flex-col gap-2">
+                <h2 class="text-lg font-semibold text-gray-300 border-b border-gray-700 pb-2">Visualizzazione</h2>
+                <div class="mode-switch inline-flex self-start rounded-lg border p-1" role="group" aria-label="Modalità di visualizzazione">
+                    <button type="button" id="mode-digits" class="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition" aria-pressed="true">123 Cifre</button>
+                    <button type="button" id="mode-pixels" class="rounded-md px-4 py-2 text-sm font-medium text-gray-300 transition hover:text-white" aria-pressed="false">■ Pixel 1:1</button>
                 </div>
-
-                <div class="flex flex-col gap-1 mt-2">
-                    <div class="flex justify-between">
-                        <label class="text-sm text-gray-400">Altezza: <span id="height-label" class="font-bold text-white">400px</span></label>
-                    </div>
-                    <input type="range" id="height-range" min="200" max="800" value="400" step="10" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer">
-                </div>
-
-                <div class="flex items-center gap-2 mt-2">
+                <p class="text-xs text-gray-400">1 cifra = 1 pixel del monitor.</p>
+                <div class="flex items-center gap-2">
                     <input type="checkbox" id="auto-scroll" checked class="w-4 h-4 accent-emerald-500 cursor-pointer">
                     <label for="auto-scroll" class="text-sm text-gray-400 cursor-pointer">Auto-scroll in basso</label>
                 </div>
@@ -132,10 +368,11 @@
         </div>
 
         <!-- Container Output -->
-        <div class="flex justify-center w-full mt-4">
+        <div class="output-wrap">
             <!-- Il div effettivo con le dimensioni dinamiche -->
             <div id="output-box" class="bg-gray-950 border-2 border-gray-700 rounded-xl p-4 font-mono text-lg sm:text-xl shadow-inner leading-relaxed tracking-widest no-select">
-                <!-- Le cifre verranno inserite qui -->
+                <div id="digit-output"></div>
+                <div id="pixel-output" hidden role="img" aria-label="Cifre ternarie rappresentate come pixel colorati"></div>
             </div>
         </div>
 
@@ -149,22 +386,49 @@
         const btnReset = document.getElementById('btn-reset');
         
         const outputBox = document.getElementById('output-box');
+        const digitOutput = document.getElementById('digit-output');
+        const pixelOutput = document.getElementById('pixel-output');
         const autoScrollCheck = document.getElementById('auto-scroll');
 
         const color0Input = document.getElementById('color-0');
         const color1Input = document.getElementById('color-1');
         const color2Input = document.getElementById('color-2');
-
-        const widthRange = document.getElementById('width-range');
-        const heightRange = document.getElementById('height-range');
-        const widthLabel = document.getElementById('width-label');
-        const heightLabel = document.getElementById('height-label');
+        const paletteMenu = document.getElementById('palette-menu');
+        const paletteTrigger = document.getElementById('palette-trigger');
+        const paletteCurrent = document.getElementById('palette-current');
+        const paletteList = document.getElementById('palette-list');
+        const paletteOptions = [...document.querySelectorAll('.palette-option')];
+        const modeDigitsButton = document.getElementById('mode-digits');
+        const modePixelsButton = document.getElementById('mode-pixels');
 
         // State variables
         let generator = null;
         let isRunning = false;
         let isFirstDigit = true;
         let animationFrameId = null;
+        let pixelColumns = 0;
+        let pixelRatio = 0;
+        let pixelValues = [];
+        let pixelColors = [];
+        let pixelIndex = 0;
+        let currentPixelRow = null;
+        let currentPixelContext = null;
+
+        const palettes = {
+            rgb: ['#ff0000', '#00ff00', '#0000ff'],
+            'midnight-minimal': ['#121212', '#2a2a2a', '#3b82f6'],
+            'cyberpunk-soft': ['#0f172a', '#1e1b4b', '#06b6d4'],
+            'nordic-dark': ['#2e3440', '#4c566a', '#88c0d0'],
+            'foresta-profonda': ['#0b1914', '#1b362d', '#34d399'],
+            'carta-inchiostro': ['#faf9f6', '#e5e5e5', '#1c1917'],
+            'brezza-marina': ['#f8fafc', '#cbd5e1', '#0284c7'],
+            'sabbia-calda': ['#f5f2eb', '#d6cfc2', '#c2593f'],
+            'studio-moderno': ['#f3f4f6', '#9ca3af', '#4f46e5'],
+            'tramonto-retro': ['#1e1b4b', '#f43f5e', '#f59e0b'],
+            'botanica-moderna': ['#ecfdf5', '#3f6212', '#d97706'],
+            'pop-tecnologico': ['#ffffff', '#ede9fe', '#7c3aed'],
+            'monocromo-caldo': ['#271c19', '#a89f91', '#d4af37']
+        };
 
         // --- CORE ALGORITHM ---
         function* pi_ternario_infinito() {
@@ -200,23 +464,171 @@
         // Gestione Colori
         function updateColor(digit, value) {
             document.documentElement.style.setProperty(`--color-${digit}`, value);
+            setPaletteSelection('custom');
+            refreshPixelColors();
+            renderPixelOutput();
         }
+
+        function setPaletteSelection(name) {
+            const option = paletteOptions.find((item) => item.dataset.palette === name);
+            const colors = palettes[name] || [0, 1, 2].map((digit) => (
+                getComputedStyle(document.documentElement).getPropertyValue(`--color-${digit}`).trim()
+            ));
+
+            paletteCurrent.textContent = option
+                ? option.querySelector('.palette-option-name').textContent
+                : 'Personalizzata';
+            paletteTrigger.querySelectorAll('.palette-chip').forEach((chip, digit) => {
+                chip.style.setProperty('--chip-color', colors[digit]);
+            });
+            paletteOptions.forEach((item) => {
+                item.setAttribute('aria-selected', String(item === option));
+            });
+        }
+
+        function applyPalette(name) {
+            palettes[name].forEach((color, digit) => {
+                document.documentElement.style.setProperty(`--color-${digit}`, color);
+                document.getElementById(`color-${digit}`).value = color;
+            });
+            setPaletteSelection(name);
+            refreshPixelColors();
+            renderPixelOutput();
+        }
+
+        function setPaletteMenuOpen(open, focusSelected = false) {
+            paletteList.hidden = !open;
+            paletteTrigger.setAttribute('aria-expanded', String(open));
+            if (open && focusSelected) {
+                (paletteOptions.find((option) => option.getAttribute('aria-selected') === 'true') || paletteOptions[0]).focus();
+            }
+        }
+
+        paletteTrigger.addEventListener('click', () => {
+            const isOpen = paletteTrigger.getAttribute('aria-expanded') === 'true';
+            setPaletteMenuOpen(!isOpen, !isOpen);
+        });
+        paletteTrigger.addEventListener('keydown', (event) => {
+            if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(event.key)) {
+                event.preventDefault();
+                setPaletteMenuOpen(true, true);
+            }
+        });
+        paletteOptions.forEach((option) => {
+            option.addEventListener('click', () => {
+                if (option.dataset.palette === 'custom') {
+                    setPaletteSelection('custom');
+                } else {
+                    applyPalette(option.dataset.palette);
+                }
+                setPaletteMenuOpen(false);
+                paletteTrigger.focus();
+            });
+        });
+        paletteList.addEventListener('keydown', (event) => {
+            const focusedIndex = paletteOptions.indexOf(document.activeElement);
+            let nextIndex = focusedIndex;
+
+            if (event.key === 'ArrowDown') nextIndex = Math.min(focusedIndex + 1, paletteOptions.length - 1);
+            else if (event.key === 'ArrowUp') nextIndex = Math.max(focusedIndex - 1, 0);
+            else if (event.key === 'Home') nextIndex = 0;
+            else if (event.key === 'End') nextIndex = paletteOptions.length - 1;
+            else if (event.key === 'Escape') {
+                event.preventDefault();
+                setPaletteMenuOpen(false);
+                paletteTrigger.focus();
+                return;
+            } else if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                document.activeElement.click();
+                return;
+            } else {
+                return;
+            }
+
+            event.preventDefault();
+            paletteOptions[nextIndex].focus();
+        });
+        paletteMenu.addEventListener('focusout', () => {
+            requestAnimationFrame(() => {
+                if (!paletteMenu.contains(document.activeElement)) setPaletteMenuOpen(false);
+            });
+        });
+        document.addEventListener('pointerdown', (event) => {
+            if (!paletteMenu.contains(event.target)) setPaletteMenuOpen(false);
+        });
         color0Input.addEventListener('input', (e) => updateColor(0, e.target.value));
         color1Input.addEventListener('input', (e) => updateColor(1, e.target.value));
         color2Input.addEventListener('input', (e) => updateColor(2, e.target.value));
 
-        // Gestione Dimensioni Riquadro
-        widthRange.addEventListener('input', (e) => {
-            const val = `${e.target.value}%`;
-            document.documentElement.style.setProperty('--out-width', val);
-            widthLabel.textContent = val;
-        });
+        function refreshPixelColors() {
+            const styles = getComputedStyle(document.documentElement);
+            pixelColors = [0, 1, 2].map((digit) => styles.getPropertyValue(`--color-${digit}`).trim());
+        }
 
-        heightRange.addEventListener('input', (e) => {
-            const val = `${e.target.value}px`;
-            document.documentElement.style.setProperty('--out-height', val);
-            heightLabel.textContent = val;
-        });
+        function getPixelDimensions() {
+            const styles = getComputedStyle(outputBox);
+            const horizontalPadding = parseFloat(styles.paddingLeft) + parseFloat(styles.paddingRight);
+            const ratio = window.devicePixelRatio || 1;
+            const width = Math.max(1, outputBox.clientWidth - horizontalPadding);
+            return { columns: Math.max(1, Math.floor(width * ratio)), ratio };
+        }
+
+        function drawPixel(value) {
+            const x = pixelIndex % pixelColumns;
+            if (x === 0) {
+                currentPixelRow = document.createElement('canvas');
+                currentPixelRow.className = 'pixel-row';
+                currentPixelRow.width = pixelColumns;
+                currentPixelRow.height = 1;
+                currentPixelRow.style.width = `${pixelColumns / pixelRatio}px`;
+                currentPixelRow.style.height = `${1 / pixelRatio}px`;
+                currentPixelRow.setAttribute('aria-hidden', 'true');
+                pixelOutput.appendChild(currentPixelRow);
+                currentPixelContext = currentPixelRow.getContext('2d');
+            }
+
+            currentPixelContext.fillStyle = value === null ? '#d1d5db' : pixelColors[value];
+            currentPixelContext.fillRect(x, 0, 1, 1);
+            pixelIndex++;
+        }
+
+        function renderPixelOutput() {
+            const dimensions = getPixelDimensions();
+            pixelColumns = dimensions.columns;
+            pixelRatio = dimensions.ratio;
+            pixelOutput.replaceChildren();
+            pixelIndex = 0;
+            currentPixelRow = null;
+            currentPixelContext = null;
+            pixelValues.forEach(drawPixel);
+        }
+
+        function appendPixel(value) {
+            const dimensions = getPixelDimensions();
+            if (dimensions.columns !== pixelColumns || dimensions.ratio !== pixelRatio) {
+                renderPixelOutput();
+            }
+            pixelValues.push(value);
+            drawPixel(value);
+        }
+
+        function setDisplayMode(mode) {
+            const showPixels = mode === 'pixels';
+            digitOutput.hidden = showPixels;
+            pixelOutput.hidden = !showPixels;
+            modeDigitsButton.setAttribute('aria-pressed', String(!showPixels));
+            modePixelsButton.setAttribute('aria-pressed', String(showPixels));
+            modeDigitsButton.classList.toggle('bg-emerald-600', !showPixels);
+            modeDigitsButton.classList.toggle('text-white', !showPixels);
+            modeDigitsButton.classList.toggle('text-gray-300', showPixels);
+            modePixelsButton.classList.toggle('bg-emerald-600', showPixels);
+            modePixelsButton.classList.toggle('text-white', showPixels);
+            modePixelsButton.classList.toggle('text-gray-300', !showPixels);
+        }
+
+        modeDigitsButton.addEventListener('click', () => setDisplayMode('digits'));
+        modePixelsButton.addEventListener('click', () => setDisplayMode('pixels'));
 
         // --- GENERATION LOGIC ---
 
@@ -224,7 +636,9 @@
         function initGenerator() {
             generator = pi_ternario_infinito();
             isFirstDigit = true;
-            outputBox.innerHTML = '';
+            digitOutput.replaceChildren();
+            pixelValues = [];
+            renderPixelOutput();
         }
 
         // Funzione per generare un blocco di cifre senza bloccare la UI
@@ -245,17 +659,23 @@
                     if (digit === 3) {
                         // Formattazione speciale del 10 iniziale
                         htmlChunk += `<span class="digit-1">1</span><span class="digit-0">0</span><span class="digit-dot">.</span>`;
+                        appendPixel(1);
+                        appendPixel(0);
+                        appendPixel(null);
                     } else {
                         htmlChunk += `<span class="digit-${digit}">${digit}</span><span class="digit-dot">.</span>`;
+                        appendPixel(digit);
+                        appendPixel(null);
                     }
                     isFirstDigit = false;
                 } else {
                     htmlChunk += `<span class="digit-${digit}">${digit}</span>`;
+                    appendPixel(digit);
                 }
             }
 
             // Inseriamo il blocco generato nel DOM in una singola operazione
-            outputBox.insertAdjacentHTML('beforeend', htmlChunk);
+            digitOutput.insertAdjacentHTML('beforeend', htmlChunk);
 
             // Scroll automatico
             if (autoScrollCheck.checked) {
@@ -309,7 +729,18 @@
             btnPause.classList.add('opacity-50', 'cursor-not-allowed');
         });
 
+        const pixelResizeObserver = new ResizeObserver(() => {
+            const dimensions = getPixelDimensions();
+            if (dimensions.columns !== pixelColumns || dimensions.ratio !== pixelRatio) {
+                renderPixelOutput();
+            }
+        });
+        pixelResizeObserver.observe(outputBox);
+        window.addEventListener('resize', renderPixelOutput);
+
         // Inizializza lo stato dell'app (ma non avvia la generazione)
+        applyPalette('rgb');
+        setDisplayMode('digits');
         initGenerator();
 
     </script>
